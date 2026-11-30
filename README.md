@@ -69,3 +69,6 @@ Version 4.5.0011 (2026-11-30)
   also ran a needless activity lock check already done by is_link()), complexity and imposed names tagged. Edit form :
   the obsolete $files parameter of set_data() removed, $linkoptions initialized, format_string() given an options array
   instead of a bare context.
+- Stylesheet lint (stylelint) : obsolete vendor prefixed properties and old IE filters removed (box-shadow, border-radius,
+  gradients, transitions, opacity), border shorthand set before border-bottom-color, missing semicolons and spaces fixed. The
+  '.btn:active' selector leaking to every button of the site removed, !important replaced by more specific selectors.
