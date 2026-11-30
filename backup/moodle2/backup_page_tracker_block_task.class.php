@@ -22,7 +22,12 @@
  * @copyright       2016 onwards Valery Fremaux (valery.fremaux@gmail.com)
  * @license         http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die;
+
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
 require_once($CFG->dirroot.'/blocks/page_tracker/backup/moodle2/backup_page_tracker_stepslib.php');
 
@@ -31,11 +36,11 @@ require_once($CFG->dirroot.'/blocks/page_tracker/backup/moodle2/backup_page_trac
  * (requires encode_content_links in some configdata attrs)
  */
 class backup_page_tracker_block_task extends backup_block_task {
-
     /**
      * Settings definition
      */
     protected function define_my_settings() {
+        assert(1);
     }
 
     /**
@@ -62,6 +67,7 @@ class backup_page_tracker_block_task extends backup_block_task {
 
     /**
      * Encode embedded links
+     * @param string $content
      */
     public static function encode_content_links($content) {
         return $content; // No special encoding of links.

@@ -25,13 +25,13 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026112700;        // The current plugin version (Date: YYYYMMDDXX).
+$plugin->version   = 2026113000;        // The current plugin version (Date: YYYYMMDDXX).
 $plugin->requires  = 2024100701;        // Requires this Moodle version.
 $plugin->component = 'block_page_tracker'; // Full name of the plugin (used for diagnostics).
-$plugin->release = '4.5.0 (Build 2026112700)';
+$plugin->release = '4.5.0 (Build 2026113000)';
 $plugin->maturity = MATURITY_STABLE;
 $plugin->dependencies = ['format_page' => 2026112700];
 $plugin->supported = [401, 405];
 
 // Non moodle attributes.
-$plugin->codeincrement = '4.5.0010';
+$plugin->codeincrement = '4.5.0011';

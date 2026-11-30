@@ -16,6 +16,7 @@
 
 /**
  * A general Ajax receiver
+ * TODO : convert into WS.
  *
  * @package     block_page_tracker
  * @copyright   2008 onwards Valery Fremaux <http://docs.activeprolearn.com/en>
@@ -25,10 +26,14 @@
 
 define('AJAX_SCRIPT', true);
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 require('../../../config.php');
 
 $id = required_param('id', PARAM_INT); // Current course id.
-$itemid = required_param('itemid', PARAM_INT); // the page id.
+$itemid = required_param('itemid', PARAM_INT); // The page id.
 $blockid = required_param('blockid', PARAM_INT);
 $action = required_param('what', PARAM_ALPHA);
 
@@ -47,8 +52,12 @@ if (!in_array($action, ['collapse', 'expand'])) {
 $blockinstance = $DB->get_record('block_instances', ['id' => $blockid, 'blockname' => 'page_tracker'], '*', MUST_EXIST);
 $blockparent = context::instance_by_id($blockinstance->parentcontextid, IGNORE_MISSING);
 $coursecontext = context_course::instance($course->id);
-if (!$blockparent || ($blockparent->id != $coursecontext->id &&
-        (!($blockcoursecontext = $blockparent->get_course_context(false)) || $blockcoursecontext->id != $coursecontext->id))) {
+if (
+    !$blockparent ||
+    ($blockparent->id != $coursecontext->id &&
+    (!($blockcoursecontext = $blockparent->get_course_context(false))
+    || $blockcoursecontext->id != $coursecontext->id))
+) {
     throw new moodle_exception('invalidcourse', 'error');
 }
 

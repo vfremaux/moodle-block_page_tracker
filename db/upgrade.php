@@ -22,10 +22,20 @@
  * @copyright       2016 onwards Valery Fremaux (valery.fremaux@gmail.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
+
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 require_once($CFG->dirroot.'/blocks/page_tracker/locallib.php');
 
+/**
+ * Standard upgrade sequence
+ * @param int $oldversion
+ */
 function xmldb_block_page_tracker_upgrade($oldversion = 0) {
     global $DB;
 
@@ -83,6 +93,12 @@ function xmldb_block_page_tracker_upgrade($oldversion = 0) {
     return $result;
 }
 
+/**
+ * Rebuilds the page access tracks from the format_page viewed events of the standard log store.
+ * @param bool $verbose if true, prints the progress
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+ */
 function catch_tracks($verbose = false) {
     global $DB;
 
@@ -93,7 +109,7 @@ function catch_tracks($verbose = false) {
     if ($reader instanceof \logstore_standard\log\store) {
         $courseparm = 'courseid';
         $fields = 'CONCAT('.$courseparm.', \':\', objectid, \':\', userid) as trackid';
-        $params = ['component' => 'format_page' , 'action' => 'viewed'];
+        $params = ['component' => 'format_page', 'action' => 'viewed'];
         $count = $DB->count_records('logstore_standard_log', $params);
         $counter = 0;
         $donemem = 0;
@@ -107,7 +123,7 @@ function catch_tracks($verbose = false) {
                 if (count($parts) != 3) {
                     continue;
                 }
-                list($courseid, $pageid, $userid) = $parts;
+                [$courseid, $pageid, $userid] = $parts;
                 punch_track($courseid, $pageid, $userid);
                 if ($verbose) {
                     $done = ($count) ? round($counter * 100 / $count) : 100;
@@ -138,7 +154,7 @@ function catch_tracks($verbose = false) {
                 if (count($parts) != 3) {
                     continue;
                 }
-                list($courseid, $pageid, $userid) = $parts;
+                [$courseid, $pageid, $userid] = $parts;
                 punch_track($courseid, $pageid, $userid);
                 if ($verbose) {
                     $done = ($count) ? round($counter * 100 / $count) : 100;
@@ -165,7 +181,6 @@ function block_page_tracker_update_config() {
     $instances = $DB->get_records('block_instances', ['blockname' => 'page_tracker']);
 
     if ($instances) {
-
         $a = new stdClass();
         $a->total = count($instances);
         $a->done = 0;
@@ -173,10 +188,10 @@ function block_page_tracker_update_config() {
         $pbar = new progress_bar('upgradepagetrackerconfig', 500, true);
 
         foreach ($instances as $instance) {
-            $config = unserialize(base64_decode($instance->configdata));
+            $config = unserialize_object(base64_decode($instance->configdata));
 
             if (!isset($config) || !is_object($config)) {
-                $config = new StdClass;
+                $config = new StdClass();
             }
 
             if (!isset($config->hidedisabledlinks)) {

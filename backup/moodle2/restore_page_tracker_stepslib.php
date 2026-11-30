@@ -23,8 +23,11 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
+
 /**
  * Define the complete page_tracker tracks structure for restore
+ * @SuppressWarnings(PHPMD.LongClassName) the name is imposed by the restore API.
  */
 class restore_page_tracker_block_structure_step extends restore_structure_step {
 
@@ -45,10 +48,9 @@ class restore_page_tracker_block_structure_step extends restore_structure_step {
     /**
      * Process main block record
      * @param object $data
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter) signature imposed by restore_structure_step.
      */
     public function process_block($data) {
-        global $DB;
-
         // Nothing to do yet here.
         assert(true);
     }

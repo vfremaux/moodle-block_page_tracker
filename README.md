@@ -58,3 +58,14 @@ Version 4.5.0009 (2026-10-15)
   but holding no 'pages' list (all its children filtered, unpublished or locked for the user) made the recursive template
   resolve 'pages' in the PARENT context, so it rendered its own ancestors again forever. Every node now always has a
   'pages' list, and 'hassubs' only is true when that list is not empty.
+
+Version 4.5.0011 (2026-11-30)
+- Template review (mustache lint) : the pagelist template gets its documentation block and an example context, the
+  access mark image gets an empty alt and is not printed without image, the sub pages toggle gets aria-controls and
+  is keyboard focusable. The toggle now also opens and closes with Enter or Space, updates aria-expanded (which was
+  empty, an invalid value, when collapsed) and only acts on its own block instance when several page trackers are
+  shown in the same page. Fixed the toggle icon css selector. Missing docblock of catch_tracks() in db/upgrade.php.
+- phpmd pass (clean) : unused variables removed (restore task, restore step, edit form, export_page_template(), which
+  also ran a needless activity lock check already done by is_link()), complexity and imposed names tagged. Edit form :
+  the obsolete $files parameter of set_data() removed, $linkoptions initialized, format_string() given an options array
+  instead of a bare context.

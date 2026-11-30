@@ -25,6 +25,10 @@
 
 namespace block_page_tracker;
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot.'/blocks/page_tracker/locallib.php');
@@ -68,7 +72,7 @@ class event_observer {
 
         if (!empty($rolestoreset)) {
             foreach ($rolestoreset as $roleid) {
-                $role = new StdClass;
+                $role = new StdClass();
                 $role->id = $roleid;
                 $roleassigns = get_users_from_role_on_context($role, $coursecontext);
                 if (!empty($roleassigns)) {

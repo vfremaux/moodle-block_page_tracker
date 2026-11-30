@@ -17,12 +17,18 @@
 /**
  * Form for editing page_tracker block instances.
  *
- * @package   block_page_tracker
- * @category  blocks
- * @copyright 2012 Valery Fremaux
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package     block_page_tracker
+ * @author      Valery Fremaux <valery.femaux@gmail.com>
+ * @copyright   2012 Valery Fremaux (https://www.Activeprolearn.com)
+ * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
+
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 require_once($CFG->dirroot.'/blocks/page_tracker/locallib.php');
 require_once($CFG->dirroot.'/course/format/page/lib.php');
@@ -32,6 +38,7 @@ use format_page\course_page;
 /**
  * Main block class.
  * Generates a menu list of child pages ("stations") for a paged format course
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class block_page_tracker extends block_base {
     /** @var Errors should be always traced when trace is on. */
@@ -99,7 +106,7 @@ class block_page_tracker extends block_base {
             self::$ticks->image = $OUTPUT->image_url('bullet_visited', 'block_page_tracker');
             self::$ticks->imagepartial = $OUTPUT->image_url('bullet_half-visited', 'block_page_tracker');
             self::$ticks->imageempty = $OUTPUT->image_url('bullet', 'block_page_tracker');
-        } catch (\Throwable $t) {
+        } catch (Throwable $t) {
             // Theme not ready yet. Will retry later.
             unset(self::$ticks->image);
         }
@@ -186,9 +193,8 @@ class block_page_tracker extends block_base {
 
             $this->content->text = $OUTPUT->render_from_template('block_page_tracker/pagelist', $template);
             $this->content->footer = $this->footer;
-        } catch (\Throwable $t) {
-            debugging('block_page_tracker : '.$t->getMessage(), DEBUG_DEVELOPER);
-            error_log('block_page_tracker : '.$t->getMessage().' in '.$t->getFile().':'.$t->getLine());
+        } catch (Throwable $t) {
+            debugging('block_page_tracker : '.$t->getMessage().' in '.$t->getFile().':'.$t->getLine(), DEBUG_DEVELOPER);
             $this->content->text = '';
             $this->content->footer = '';
         }
@@ -243,8 +249,10 @@ class block_page_tracker extends block_base {
             $this->instance_config_save($this->config);
         }
 
-        // specialization() has already run with an empty config : apply the new config now
-        // (title, depth...), or the tree would be rendered with no depth on first display.
+        /*
+         * specialization() has already run with an empty config : apply the new config now
+         * (title, depth...), or the tree would be rendered with no depth on first display.
+         */
         $this->specialization();
     }
 
@@ -270,6 +278,10 @@ class block_page_tracker extends block_base {
 
     /**
      * Generates the bloc's full page summary as a template. Initiates first hierarchy level.
+     * @return stdClass
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
      */
     public function get_summary() {
         global $COURSE;
@@ -372,11 +384,13 @@ class block_page_tracker extends block_base {
                 $prefix[$tmp->id] = $tmp;
             }
             $visited = [(int)$tmp->id => true];
-            while (($tmp = $tmp->get_parent()) && (count($visited) <= self::MAX_TREE_DEPTH)) {
+            $depth = 1; // Count of visited pages.
+            while (($tmp = $tmp->get_parent()) && ($depth <= self::MAX_TREE_DEPTH)) {
                 if (isset($visited[(int)$tmp->id])) {
                     break;
                 }
                 $visited[(int)$tmp->id] = true;
+                $depth++;
                 $tmp->childs = null;
                 if (!empty($pages)) {
                     $prefix[$tmp->id] = $tmp;
@@ -411,7 +425,7 @@ class block_page_tracker extends block_base {
             }
         }
 
-        // make a top fake page to add firstlevel children.
+        // Make a top fake page to add firstlevel children.
         $toppage = new course_page(null);
         $toppage->childs = $pages;
 
@@ -425,6 +439,9 @@ class block_page_tracker extends block_base {
      * Recursive printing of children pages.
      * @param object $page the parent station
      * @param array $visited ids of the pages already met on the current branch (circular reference guard).
+     * @return stdClass
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
      */
     public function get_sub_stations($page, array $visited = []) {
         global $COURSE;
@@ -514,20 +531,22 @@ class block_page_tracker extends block_base {
     /**
      * Exports all template data for one page to print in list.
      * @param object $page
+     * @return stdClass
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
      */
     protected function export_page_template($page) {
-        global $COURSE, $OUTPUT, $SESSION;
+        global $OUTPUT, $SESSION;
 
-        $pagetpl = new Stdclass;
+        $pagetpl = new Stdclass();
         $pagetpl->id = $page->id;
 
         $realvisible = $page->is_visible_page();
         $pagetpl->iscurrentclass = ($realvisible) ? '' : 'is-hidden-page ';
         $pagetpl->iscurrentclass .= ($this->current->id == $page->id) ? 'is-current-page ' : '';
-        $isenabled = $page->check_activity_lock();
 
         $pagetpl->parent = $page->get_parent(true);
-        $pagetpl->initialexpanded = ($this->config->initialexpanded ?? 1) ? 'true' : '';
+        $pagetpl->initialexpanded = ($this->config->initialexpanded ?? 1) ? 'true' : 'false';
         $pagetpl->initialtoggleclass = ($this->config->initialexpanded ?? 1) ? '' : 'collapsed ';
         $initialicon = ($this->config->initialexpanded ?? 1) ? 'minus' : 'plus';
         $pagetpl->initialicon = $OUTPUT->pix_icon('t/switch_'.$initialicon, '', 'moodle');
@@ -536,14 +555,14 @@ class block_page_tracker extends block_base {
         $trackid = $this->instance->id.'_'.$page->id;
         if (isset($SESSION->pagetracker->$trackid)) {
             if ($SESSION->pagetracker->$trackid) {
-                // force expanded.
+                // Force expanded.
                 $pagetpl->initialexpanded = 'true';
                 $pagetpl->initialtoggleclass = '';
                 $pagetpl->initialicon = $OUTPUT->pix_icon('t/switch_minus', '', 'moodle');
             } else {
-                // force collapsed.
-                $pagetpl->initialexpanded = '' ;
-                $pagetpl->initialtoggleclass = 'collapsed' ;
+                // Force collapsed.
+                $pagetpl->initialexpanded = 'false';
+                $pagetpl->initialtoggleclass = 'collapsed';
                 $pagetpl->initialicon = $OUTPUT->pix_icon('t/switch_plus', '', 'moodle');
             }
         }
@@ -571,7 +590,7 @@ class block_page_tracker extends block_base {
             $pagetpl->pagename = format_string($page->nameone);
         }
 
-        // page url must use course_page::url_build as it resolves CM override.
+        // Page url must use course_page::url_build as it resolves CM override.
         $pagetpl->level = $page->get_page_depth() ?? 0;
         $pagetpl->pageurl = $page->url_build('page', $page->id);
         $pagetpl->islink = $this->is_link($page);
@@ -587,6 +606,7 @@ class block_page_tracker extends block_base {
      * have been accessed already.
      * @param object $page the parent course page
      * @param array $visited ids of the pages already met on the current branch (circular reference guard).
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
      */
     public function check_childs_access($page, array $visited = []) {
         $visited[(int)$page->id] = true;
@@ -643,19 +663,16 @@ class block_page_tracker extends block_base {
         $isenrolled = is_enrolled($context, $USER);
 
         switch ($this->config->allowlinks) {
-            case PAGE_TRACKER_LINKS: {
+            case PAGE_TRACKER_LINKS:
                 return $page->check_activity_lock();
-            }
 
-            case PAGE_TRACKER_LINKSVISITED: {
+            case PAGE_TRACKER_LINKSVISITED:
                 if ($page->accessed && ($isenrolled || has_capability('moodle/course:viewhiddenactivities', $context))) {
                     return $page->check_activity_lock();
                 }
-            }
 
-            case PAGE_TRACKER_NOLINKS: {
+            case PAGE_TRACKER_NOLINKS:
                 return false;
-            }
         }
 
         return false;
@@ -668,10 +685,10 @@ class block_page_tracker extends block_base {
      */
     protected function is_visible($page) {
         return empty($this->config->hidedisabledlinks) ||
-                $page->accessed ||
-                    ($this->current->id == $page->id) ||
-                        $this->config->allowlinks != PAGE_TRACKER_LINKSVISITED ||
-                                has_capability('block/page_tracker:accessallpages', $this->context);
+            $page->accessed ||
+            ($this->current->id == $page->id) ||
+            $this->config->allowlinks != PAGE_TRACKER_LINKSVISITED ||
+            has_capability('block/page_tracker:accessallpages', $this->context);
     }
 
     /**
@@ -704,7 +721,7 @@ class block_page_tracker extends block_base {
         $this->page->requires->js_call_amd('block_page_tracker/pagetracker', 'init', [[$this->instance->id]]);
     }
 
-    /** 
+    /**
      * Wrapper to APL general debug tools
      *
      * @param string $msg

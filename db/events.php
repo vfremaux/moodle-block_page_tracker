@@ -18,11 +18,12 @@
  * Block events
  *
  * @package    block_page_tracker
- * @category   blocks
  * @author     Valery Fremaux (valery.fremaux@gmail.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL
  * @copyright  2014 valery fremaux (valery.fremaux@gmail.com)
  */
+
+defined('MOODLE_INTERNAL') || die();
 
 $observers = [
     [

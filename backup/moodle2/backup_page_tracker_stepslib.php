@@ -27,7 +27,6 @@
  * Define the complete page_tracker backup steps structure.
  */
 class backup_page_tracker_block_structure_step extends backup_block_structure_step {
-
     /**
      * XML structure definition
      */
@@ -37,8 +36,18 @@ class backup_page_tracker_block_structure_step extends backup_block_structure_st
         // Define each element separated.
 
         $tracks = new backup_nested_element('tracks');
-        $track = new backup_nested_element('track', ['id'], ['courseid', 'pageid', 'userid', 'firsttimeviewed',
-                                          'lasttimeviewed', 'views']);
+        $track = new backup_nested_element(
+            'track',
+            ['id'],
+            [
+                'courseid',
+                'pageid',
+                'userid',
+                'firsttimeviewed',
+                'lasttimeviewed',
+                'views',
+            ]
+        );
 
         // Build the tree.
 

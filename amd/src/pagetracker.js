@@ -22,14 +22,20 @@ define(['jquery', 'core/log', 'core/config'], function($, log, cfg) {
 
         init: function(params) {
             // Do init by instance to avoid togggle event overriding when multiple instances are used.
-            $('#inst'+params[0]+' .pagetracker-toggle-handle').bind('click', this.toggle);
+            $('#inst' + params[0] + ' .pagetracker-toggle-handle').on('click keydown', this.toggle);
 
             log.debug("AMD Page Tracker Initialized");
         },
 
         toggle: function(e) {
 
+            // The toggle is a role="button" link : Enter and Space must activate it as a click.
+            if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') {
+                return;
+            }
+
             e.stopPropagation();
+            e.preventDefault();
 
             var that = $(this);
             var url = cfg.wwwroot + '/blocks/page_tracker/ajax/service.php';
@@ -42,16 +48,17 @@ define(['jquery', 'core/log', 'core/config'], function($, log, cfg) {
             url += '&sesskey=' + cfg.sesskey;
 
             log.debug("AMD Page Tracker : Got for " + that.attr('id'));
-            var subnodes = $('ul[data-parent="' + that.attr('id') + '"]');
+            // Scoped to the block instance, as several page trackers may be displayed in the same page.
+            var subnodes = $('#inst' + blockid + ' ul[data-parent="' + that.attr('id') + '"]');
             if (subnodes.hasClass('collapsed')) {
-                $('#' + that.attr('id') + ' i').removeClass('fa-plus');
-                $('#' + that.attr('id') + ' i').addClass('fa-minus');
+                that.find('i').removeClass('fa-plus').addClass('fa-minus');
                 subnodes.removeClass('collapsed');
+                that.attr('aria-expanded', 'true');
                 url += '&what=expand';
             } else {
                 subnodes.addClass('collapsed');
-                $('#' + that.attr('id') + ' i').removeClass('fa-minus');
-                $('#' + that.attr('id') + ' i').addClass('fa-plus');
+                that.find('i').removeClass('fa-minus').addClass('fa-plus');
+                that.attr('aria-expanded', 'false');
                 url += '&what=collapse';
             }
 

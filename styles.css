@@ -36,7 +36,7 @@
     display: none;
 }
 
-.pagetracker-toggle-handle icon {
+.pagetracker-toggle-handle .icon {
     margin-right: 10px;
     cursor: pointer;
 }

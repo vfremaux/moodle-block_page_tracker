@@ -23,18 +23,18 @@
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 use format_page\course_page;
 
+/**
+ * block standard edition form.
+ */
 class block_page_tracker_edit_form extends block_edit_form {
-
     /**
      * Block specific definition
      * @param object $mform
      */
     protected function specific_definition($mform) {
-        global $DB, $CFG, $COURSE;
+        global $COURSE;
 
         // Shared defaults (admin settings), @see block_page_tracker::get_default_config().
         $defaults = block_page_tracker::get_default_config();
@@ -46,6 +46,7 @@ class block_page_tracker_edit_form extends block_edit_form {
         $mform->addElement('text', 'config_title', get_string('configtitle', 'block_page_tracker'));
         $mform->setType('config_title', PARAM_MULTILANG);
 
+        $linkoptions = [];
         $linkoptions[PAGE_TRACKER_NOLINKS] = get_string('no');
         $linkoptions[PAGE_TRACKER_LINKSVISITED] = get_string('yesonvisited', 'block_page_tracker');
         $linkoptions[PAGE_TRACKER_LINKS] = get_string('yes');
@@ -102,13 +103,14 @@ class block_page_tracker_edit_form extends block_edit_form {
 
     /**
      * Moodle form set data
+     * @param object $defaults
      */
-    public function set_data($defaults, &$files = null) {
+    public function set_data($defaults) {
 
         if (!$this->block->user_can_edit() && !empty($this->block->config->title)) {
             // If a title has been set but the user cannot edit it format it nicely.
             $title = $this->block->config->title;
-            $defaults->config_title = format_string($title, true, $this->page->context);
+            $defaults->config_title = format_string($title, true, ['context' => $this->page->context]);
             // Remove the title from the config so that parent::set_data doesn't set it.
             unset($this->block->config->title);
         }
