@@ -21,3 +21,40 @@ heavy to deal with.
 
 New page tracking now uses events to catch the page view event and add a track
 mark to the tracking table.
+
+Version 4.5.0006 (2026-10-13)
+
+Robustness against corrupted page trees and missing guards :
+- The block no more loops on circular parent references (visited sets and depth limit in the page tree scans, the
+  upward ancestors scan, the sub stations rendering). A corrupted tree gives a footer message instead of exhausting memory.
+- Missing current page / missing start page handled (no more fatal errors), start page message is now displayed,
+  the "upper branch" mode no more fails when the flat page list only holds root pages, tracks are checked by page id
+  when a start page is used, a failing page tree can no more break the whole course page.
+- "Show anyway" now displays published pages that are not available (locked) as unlinked entries, as documented.
+- Guests views are not tracked anymore, and concurrent first views no more raise a duplicate key error.
+- ajax/service.php requires sesskey, checks block and page belong to the course, and is declared AJAX_SCRIPT
+  (amd module sends the sesskey ; rebuild amd with grunt to refresh the source map).
+- Backup : tracks are exported once per course and only with user data. Restore : missing page / user mappings are skipped,
+  relative start page modes (-1, -2, -3) are kept, unserialize_object is used.
+- cli/change_config.php no more wipes the instance configs (undefined variable), options now map to the real config keys
+  and the default values of the options (host, courses) no more arm a wrong vmoodle host or restrict to course 1.
+
+Version 4.5.0007 (2026-10-13)
+- The page tree is now displayed at the first display of a newly added block : the default config was lazily built in
+  get_content(), after specialization(), leaving the relative depth undefined (no sub level rendered) until a first save
+  of the block settings.
+- Default instance config is now built from the admin settings (default depth, start page, links, labels, bullets...)
+  in a single place (block_page_tracker::get_default_config()), shared by instance creation (instance_create()) and
+  the edit form, so a new block displays exactly as after an unchanged save of its settings. The edit form now really
+  uses the admin defaults for links and "mask above" (wrong setting key).
+
+Version 4.5.0008 (2026-10-15)
+- Unpublished pages and low power roles : the completion of a page (check_childs_access) only considers the sub pages the
+  user can see. A sub page that is unpublished (or protected) for him can never be visited and was making every ancestor
+  incomplete, and was scanned down for nothing. Calls the format_page memory guard in the tree scans.
+
+Version 4.5.0009 (2026-10-15)
+- Fix the endless recursion of the tree rendering (memory exhausted in Mustache\Context). A page node flagged with sub pages
+  but holding no 'pages' list (all its children filtered, unpublished or locked for the user) made the recursive template
+  resolve 'pages' in the PARENT context, so it rendered its own ancestors again forever. Every node now always has a
+  'pages' list, and 'hassubs' only is true when that list is not empty.

@@ -61,12 +61,25 @@ class restore_page_tracker_block_structure_step extends restore_structure_step {
         global $DB;
 
         $data  = (object) $data;
-        $oldid = $data->id;
+
+        $pageid = $this->get_mappingid('format_page', $data->pageid);
+        $userid = $this->get_mappingid('user', $data->userid);
+        if (empty($pageid) || empty($userid)) {
+            // The page or the user has not been restored. A track pointing nowhere is worthless.
+            return;
+        }
 
         $data->courseid = $this->task->get_courseid();
-        $data->pageid = $this->get_mappingid('format_page', $data->pageid);
-        $data->userid = $this->get_mappingid('user', $data->userid);
+        $data->pageid = $pageid;
+        $data->userid = $userid;
 
+        $params = ['courseid' => $data->courseid, 'pageid' => $data->pageid, 'userid' => $data->userid];
+        if ($DB->record_exists('block_page_tracker', $params)) {
+            // Already there (unique index).
+            return;
+        }
+
+        unset($data->id);
         $DB->insert_record('block_page_tracker', $data);
     }
 }

@@ -39,6 +39,7 @@ define(['jquery', 'core/log', 'core/config'], function($, log, cfg) {
             url += '?id=' + courseid;
             url += '&blockid=' + blockid;
             url += '&itemid=' + itemid;
+            url += '&sesskey=' + cfg.sesskey;
 
             log.debug("AMD Page Tracker : Got for " + that.attr('id'));
             var subnodes = $('ul[data-parent="' + that.attr('id') + '"]');

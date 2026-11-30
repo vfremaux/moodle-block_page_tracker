@@ -96,14 +96,13 @@ class restore_page_tracker_block_task extends restore_block_task {
         // Get the configdata.
         $configdata = $DB->get_field('block_instances', 'configdata', ['id' => $blockid]);
         // Extract configdata.
-        $config = unserialize(base64_decode($configdata));
-        // Set array of used rss feeds.
-        // TODO check this, not sure course modules are stored in backup mapping tables as this.
-        if ($config && $config->startpage) {
-            $config->startpage = $this->get_mappingid('format_page', $config->startpage);
-            // Serialize back the configdata
+        $config = unserialize_object(base64_decode($configdata));
+        // Only explicit page ids are mapped. Negative values (-1, -2, -3) are relative modes that must be kept as is.
+        if (is_object($config) && (($config->startpage ?? 0) > 0)) {
+            $newstartpage = $this->get_mappingid('format_page', $config->startpage);
+            // If the page was not restored, fall back to the course root.
+            $config->startpage = $newstartpage ? $newstartpage : 0;
             $configdata = base64_encode(serialize($config));
-            // Set the configdata back.
             $DB->set_field('block_instances', 'configdata', $configdata, ['id' => $blockid]);
         }
     }

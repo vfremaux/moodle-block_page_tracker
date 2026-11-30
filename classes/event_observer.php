@@ -22,6 +22,9 @@
  * @copyright  2014 valery fremaux (valery.fremaux@gmail.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL
  */
+
+namespace block_page_tracker;
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot.'/blocks/page_tracker/locallib.php');
@@ -29,8 +32,7 @@ require_once($CFG->dirroot.'/blocks/page_tracker/locallib.php');
 /**
  * The standard observer object
  */
-class block_page_tracker_event_observer {
-
+class event_observer {
     /**
      * Triggered when a course is deleted
      * ensure tracking data are removed

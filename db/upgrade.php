@@ -102,9 +102,13 @@ function catch_tracks($verbose = false) {
         }
         if ($rs = $DB->get_recordset('logstore_standard_log', $params, 'id', $fields)) {
             foreach ($rs as $record) {
-                list($courseid, $pageid, $userid) = explode(':', $record->trackid);
-                punch_track($courseid, $pageid, $userid);
+                $parts = explode(':', $record->trackid);
                 $counter++;
+                if (count($parts) != 3) {
+                    continue;
+                }
+                list($courseid, $pageid, $userid) = $parts;
+                punch_track($courseid, $pageid, $userid);
                 if ($verbose) {
                     $done = ($count) ? round($counter * 100 / $count) : 100;
                     if ($done != $donemem) {
@@ -127,11 +131,15 @@ function catch_tracks($verbose = false) {
         if ($verbose) {
             echo "\nStarting:\n";
         }
-        if ($DB->get_recordset('log', $params, 'id', $fields)) {
+        if ($rs = $DB->get_recordset('log', $params, 'id', $fields)) {
             foreach ($rs as $record) {
-                list($courseid, $pageid, $userid) = explode(':', $record->trackid);
-                punch_track($courseid, $pageid, $userid);
+                $parts = explode(':', $record->trackid);
                 $counter++;
+                if (count($parts) != 3) {
+                    continue;
+                }
+                list($courseid, $pageid, $userid) = $parts;
+                punch_track($courseid, $pageid, $userid);
                 if ($verbose) {
                     $done = ($count) ? round($counter * 100 / $count) : 100;
                     if ($done != $donemem) {

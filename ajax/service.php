@@ -23,6 +23,8 @@
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+define('AJAX_SCRIPT', true);
+
 require('../../../config.php');
 
 $id = required_param('id', PARAM_INT); // Current course id.
@@ -30,30 +32,41 @@ $itemid = required_param('itemid', PARAM_INT); // the page id.
 $blockid = required_param('blockid', PARAM_INT);
 $action = required_param('what', PARAM_ALPHA);
 
-if (!$DB->get_record('block_instances', ['id' => $blockid])) {
-    throw new moodle_exception('badsectionid');
-}
+// This script changes the state of the user session : it must be protected against cross site requests.
+require_sesskey();
 
 $course = $DB->get_record('course', ['id' => $id], '*', MUST_EXIST);
 
 require_login($course);
 
+if (!in_array($action, ['collapse', 'expand'])) {
+    throw new moodle_exception('invalidaction', 'error');
+}
+
+// The block instance must be a page_tracker block located in this course.
+$blockinstance = $DB->get_record('block_instances', ['id' => $blockid, 'blockname' => 'page_tracker'], '*', MUST_EXIST);
+$blockparent = context::instance_by_id($blockinstance->parentcontextid, IGNORE_MISSING);
+$coursecontext = context_course::instance($course->id);
+if (!$blockparent || ($blockparent->id != $coursecontext->id &&
+        (!($blockcoursecontext = $blockparent->get_course_context(false)) || $blockcoursecontext->id != $coursecontext->id))) {
+    throw new moodle_exception('invalidcourse', 'error');
+}
+
+// The page must belong to the course. Avoids inflating the session with arbitrary ids.
+if (!$DB->record_exists('format_page', ['id' => $itemid, 'courseid' => $course->id])) {
+    throw new moodle_exception('invalidcoursemodule', 'error');
+}
+
+if (!isset($SESSION->pagetracker)) {
+    $SESSION->pagetracker = new StdClass();
+}
+
+$trackid = $blockid.'_'.$itemid;
+
 if ($action == 'collapse') {
-
-    if (!isset($SESSION->pagetracker)) {
-        $SESSION->pagetracker = new StdClass();
-    }
-
-    $trackid = $blockid.'_'.$itemid;
     $SESSION->pagetracker->$trackid = 0;
     echo "collapse recorded";
-} else if ($action == 'expand') {
-
-    if (!isset($SESSION->pagetracker)) {
-        $SESSION->pagetracker = new StdClass();
-    }
-
-    $trackid = $blockid.'_'.$itemid;
+} else {
     $SESSION->pagetracker->$trackid = 1;
     echo "expand recorded";
 }

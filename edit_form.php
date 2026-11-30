@@ -25,8 +25,6 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once($CFG->dirroot.'/course/format/page/classes/page.class.php');
-
 use format_page\course_page;
 
 class block_page_tracker_edit_form extends block_edit_form {
@@ -38,7 +36,8 @@ class block_page_tracker_edit_form extends block_edit_form {
     protected function specific_definition($mform) {
         global $DB, $CFG, $COURSE;
 
-        $config = get_config('block_page_tracker');
+        // Shared defaults (admin settings), @see block_page_tracker::get_default_config().
+        $defaults = block_page_tracker::get_default_config();
 
         // Fields for editing HTML block title and contents.
 
@@ -51,12 +50,12 @@ class block_page_tracker_edit_form extends block_edit_form {
         $linkoptions[PAGE_TRACKER_LINKSVISITED] = get_string('yesonvisited', 'block_page_tracker');
         $linkoptions[PAGE_TRACKER_LINKS] = get_string('yes');
         $label = get_string('allowlinks', 'block_page_tracker');
-        $mform->addElement('select', 'config_allowlinks', $label, $linkoptions, @$config->defaultallowlinks);
-        $mform->setDefault('config_allowlinks', PAGE_TRACKER_LINKS);
+        $mform->addElement('select', 'config_allowlinks', $label, $linkoptions);
+        $mform->setDefault('config_allowlinks', $defaults->allowlinks);
         $mform->addHelpButton('config_allowlinks', 'allowlinks', 'block_page_tracker');
 
         $mform->addElement('advcheckbox', 'config_hidedisabledlinks', get_string('hidedisabledlinks', 'block_page_tracker'));
-        $mform->setDefault('config_hidedisabledlinks', $config->defaulthidedisabledlinks);
+        $mform->setDefault('config_hidedisabledlinks', $defaults->hidedisabledlinks);
         $mform->setAdvanced('config_hidedisabledlinks');
 
         $pageoptions = [];
@@ -69,7 +68,7 @@ class block_page_tracker_edit_form extends block_edit_form {
             $pageoptions[$p->id] = format_string($p->nametwo);
         }
         $mform->addElement('select', 'config_startpage', get_string('startpage', 'block_page_tracker'), $pageoptions);
-        $mform->setDefault('config_startpage', isset($config->defaultstartpage) ? $config->defaultstartpage : 0);
+        $mform->setDefault('config_startpage', $defaults->startpage);
 
         $leveloptions = [];
         $leveloptions['100'] = get_string('alllevels', 'block_page_tracker');
@@ -77,28 +76,27 @@ class block_page_tracker_edit_form extends block_edit_form {
             $leveloptions[$i] = $i;
         }
         $mform->addElement('select', 'config_depth', get_string('depth', 'block_page_tracker'), $leveloptions);
-        $mform->setDefault('config_depth', isset($config->defaultdepth) ? $config->defaultdepth : 100);
+        $mform->setDefault('config_depth', $defaults->depth);
 
         $mform->addElement('select', 'config_maskabove', get_string('maskabove', 'block_page_tracker'), $leveloptions);
-        $mform->setDefault('config_maskabove', isset($config->maskabove) ? $config->maskabove : 1);
+        $mform->setDefault('config_maskabove', $defaults->maskabove);
 
         $mform->addElement('advcheckbox', 'config_usemenulabels', get_string('usemenulabels', 'block_page_tracker'), '');
-        $mform->setDefault('config_usemenulabels', isset($config->defaultusemenulabels) ? $config->defaultusemenulabels : true);
+        $mform->setDefault('config_usemenulabels', $defaults->usemenulabels);
         $mform->addHelpButton('config_usemenulabels', 'usemenulabels', 'block_page_tracker');
         $mform->setAdvanced('config_usemenulabels');
 
         $mform->addElement('advcheckbox', 'config_hideaccessbullets', get_string('hideaccessbullets', 'block_page_tracker'), '');
-        $default = isset($config->defaulthideaccessbullets) ? $config->defaulthideaccessbullets : false;
-        $mform->setDefault('config_hideaccessbullets', $default);
+        $mform->setDefault('config_hideaccessbullets', $defaults->hideaccessbullets);
         $mform->setAdvanced('config_hideaccessbullets');
 
         $mform->addElement('advcheckbox', 'config_showanyway', get_string('showanyway', 'block_page_tracker'), '');
-        $mform->setDefault('config_showanyway', 0);
+        $mform->setDefault('config_showanyway', $defaults->showanyway);
         $mform->addHelpButton('config_showanyway', 'showanyway', 'block_page_tracker');
         $mform->setAdvanced('config_showanyway');
 
         $mform->addElement('advcheckbox', 'config_initialexpanded', get_string('initiallyexpanded', 'block_page_tracker'), '');
-        $mform->setDefault('config_initialexpanded', 0);
+        $mform->setDefault('config_initialexpanded', $defaults->initialexpanded);
         $mform->setAdvanced('config_initialexpanded');
     }
 

@@ -29,18 +29,10 @@
 class backup_page_tracker_block_structure_step extends backup_block_structure_step {
 
     /**
-     * XML structure définition
+     * XML structure definition
      */
     protected function define_structure() {
         global $DB;
-
-        // TODO : check how to get userinfo information.
-
-        // Get the block.
-        $block = $DB->get_record('block_instances', ['id' => $this->task->get_blockid()]);
-
-        // Extract configdata.
-        $config = unserialize(base64_decode($block->configdata));
 
         // Define each element separated.
 
@@ -54,15 +46,42 @@ class backup_page_tracker_block_structure_step extends backup_block_structure_st
 
         // Define sources.
 
-        // TODO : check if user info is required or not.
-        $track->set_source_table('block_page_tracker', ['courseid' => backup::VAR_COURSEID]);
+        /*
+         * The tracks are course level data : they are exported only once, by the first page_tracker instance
+         * of the course (otherwise each instance would export the whole table, and the restore
+         * would collide on the unique index), and only when user data are included in the backup.
+         */
+        try {
+            $userinfo = (bool) $this->get_setting_value('users');
+        } catch (Exception $e) {
+            $userinfo = false;
+        }
 
-        // ID Annotations (none).
-        $track->annotate_ids('user', 'userid');
+        $exports = false;
+        if ($userinfo) {
+            $coursecontext = context_course::instance($this->get_courseid());
+            $sql = "
+                SELECT
+                    MIN(id)
+                FROM
+                    {block_instances}
+                WHERE
+                    blockname = 'page_tracker' AND
+                    parentcontextid = ?
+            ";
+            $firstinstance = $DB->get_field_sql($sql, [$coursecontext->id]);
+            $exports = ($firstinstance == $this->task->get_blockid());
+        }
 
-        // Annotations (files).
+        if ($exports) {
+            $track->set_source_sql('SELECT * FROM {block_page_tracker} WHERE courseid = ?', [backup::VAR_COURSEID]);
+            // ID Annotations.
+            $track->annotate_ids('user', 'userid');
+        } else {
+            $track->set_source_sql('SELECT * FROM {block_page_tracker} WHERE 1 = 0', []);
+        }
 
-        // Return the root element (page_module), wrapped into standard block structure.
+        // Return the root element (page_tracker), wrapped into standard block structure.
         return $this->prepare_block_structure($tracks);
     }
 }
