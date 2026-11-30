@@ -36,13 +36,15 @@ define('PAGE_TRACKER_LINKS', 2);
 function punch_track($courseid, $pageid, $userid) {
     global $DB;
 
-    if (empty($pageid)) {
+    // Ignore anonymous or guest views : guests share the same user record and could not be told apart.
+    if (empty($pageid) || empty($courseid) || empty($userid) || isguestuser($userid)) {
         return;
     }
 
     $params = ['courseid' => $courseid, 'pageid' => $pageid, 'userid' => $userid];
-    if (!$track = $DB->get_record('block_page_tracker', $params)) {
-        $track = new StdClass;
+    $track = $DB->get_record('block_page_tracker', $params, '*', IGNORE_MULTIPLE);
+    if (!$track) {
+        $track = new StdClass();
         $track->courseid = $courseid;
         $track->pageid = $pageid;
         $track->userid = $userid;
@@ -50,12 +52,21 @@ function punch_track($courseid, $pageid, $userid) {
         $track->firsttimeviewed = time();
         $track->lasttimeviewed = time();
         $track->views = 1;
-        $DB->insert_record('block_page_tracker', $track);
-    } else {
-        $track->lasttimeviewed = time();
-        $track->views++;
-        $DB->update_record('block_page_tracker', $track);
+        try {
+            $DB->insert_record('block_page_tracker', $track);
+            return;
+        } catch (\dml_write_exception $e) {
+            // Concurrent insertion (unique index) : the track now exists, just count the view.
+            $track = $DB->get_record('block_page_tracker', $params, '*', IGNORE_MULTIPLE);
+            if (!$track) {
+                throw $e;
+            }
+        }
     }
+
+    $track->lasttimeviewed = time();
+    $track->views++;
+    $DB->update_record('block_page_tracker', $track);
 }
 
 /**
@@ -63,7 +74,7 @@ function punch_track($courseid, $pageid, $userid) {
  * @param string $template
  */
 function block_page_tracker_debug_print_tree($template) {
-    $simplified = new Stdclass;
+    $simplified = new Stdclass();
     $simplified->hassubs = $template->hassubs;
     $simplified->pagename = $template->pagename;
     if (!empty($template->pages)) {

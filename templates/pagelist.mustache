@@ -1,13 +1,98 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
 
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
 
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_page_tracker/pagelist
+
+    The page tree of the course, one list per level. The template renders itself recursively for the sub pages.
+
+    Classes required for JS:
+    * pagetracker-toggle-handle - The sub pages toggle, its id is toggle-page-<pageid>.
+    * pagetracker-subs - The sub pages list, bound to its toggle by data-parent.
+
+    Context variables required for this template:
+    * id - The page id of the list (0 for the top level).
+    * level - The tree level of the list.
+    * initialtoggleclass - collapsed if the list is initially collapsed.
+    * blockid - The block instance id (top level only, inherited by sub levels).
+    * courseid - The course id (top level only, inherited by sub levels).
+    * showmarks - True if the access marks are shown (top level only, inherited by sub levels).
+    * pages - Array of pages, each with :
+      * id - The page id.
+      * level - The page tree level.
+      * pagename - The formatted page name.
+      * pageurl - The page url.
+      * islink - True if the page name is a link.
+      * iscurrentclass - Classes marking the current or hidden page.
+      * isvisibleclass - Class marking a non visible page.
+      * hasbeenseenclass - Classes marking a page seen by the user.
+      * markurl - The access mark image url.
+      * hassubs - True if the page has sub pages.
+      * initialexpanded - true or false, the initial state of the sub pages list.
+      * initialicon - HTML of the toggle icon.
+      * initialtoggleclass, pages - The sub pages list, of the same structure.
+
+    Example context (json):
+    {
+        "id": 0,
+        "level": 0,
+        "initialtoggleclass": "",
+        "blockid": 5,
+        "courseid": 2,
+        "showmarks": true,
+        "pages": [
+            {
+                "id": 12,
+                "level": 0,
+                "pagename": "Welcome",
+                "pageurl": "https://example.com/course/view.php?id=2&page=12",
+                "islink": true,
+                "iscurrentclass": "is-current-page",
+                "hasbeenseenclass": "has-been-seen full",
+                "markurl": "https://example.com/theme/image.php/boost/block_page_tracker/1/bullet_visited",
+                "hassubs": true,
+                "initialexpanded": "true",
+                "initialicon": "<i class=\"icon fa fa-minus fa-fw\" aria-hidden=\"true\"></i>",
+                "initialtoggleclass": "",
+                "pages": [
+                    {
+                        "id": 13,
+                        "level": 1,
+                        "pagename": "Chapter 1",
+                        "pageurl": "https://example.com/course/view.php?id=2&page=13",
+                        "islink": true,
+                        "iscurrentclass": "",
+                        "hasbeenseenclass": "",
+                        "markurl": "https://example.com/theme/image.php/boost/block_page_tracker/1/bullet",
+                        "hassubs": false,
+                        "pages": []
+                    }
+                ]
+            }
+        ]
+    }
+}}
 <!-- block_page_tracker/pagelist -->
-<ul class="page-level-{{level}} pagetracker-subs {{initialtoggleclass}}" data-parent="toggle-page-{{id}}">
+<ul id="pagetracker-subs-{{blockid}}-{{id}}" class="page-level-{{level}} pagetracker-subs {{initialtoggleclass}}" data-parent="toggle-page-{{id}}">
     {{#pages}}
     <li class="page-node pagedepth{{level}}">
 
         <div class="pagetracker-page d-inline-flex {{#showmarks}}justify-content-between{{/showmarks}} w-100 {{iscurrentclass}}">
         {{#hassubs}}
-        <a id="toggle-page-{{id}}" data-blockid="{{blockid}}" data-courseid="{{courseid}}" aria-expanded="{{initialexpanded}}" role="button" class="pagetracker-toggle-handle">{{{initialicon}}}</a>
+        <a id="toggle-page-{{id}}" data-blockid="{{blockid}}" data-courseid="{{courseid}}" aria-expanded="{{initialexpanded}}" aria-controls="pagetracker-subs-{{blockid}}-{{id}}" role="button" tabindex="0" class="pagetracker-toggle-handle">{{{initialicon}}}</a>
         {{/hassubs}}
         {{^hassubs}}
         {{#pix}}spacer, block_page_tracker{{/pix}}
@@ -15,17 +100,19 @@
 
         {{#showmarks}}
         <div class="pagetracker-nameblock d-inline-flex justify-content-between w-100">
-        <div class="pagetracker-name">
-        {{#islink}}
-        <a href="{{{pageurl}}}" id="page-{{id}}" class="{{isvisibleclass}} {{hasbeenseenclass}} {{iscurrentclass}}">{{{pagename}}}</a>
-        {{/islink}}
-        {{^islink}}
-        {{{pagename}}}
-        {{/islink}}
-        </div>
-        <div class="pagetracker-mark">
-        <img src="{{{markurl}}}" />
-        </div>
+            <div class="pagetracker-name">
+            {{#islink}}
+            <a href="{{{pageurl}}}" id="page-{{id}}" class="{{isvisibleclass}} {{hasbeenseenclass}} {{iscurrentclass}}">{{{pagename}}}</a>
+            {{/islink}}
+            {{^islink}}
+            {{{pagename}}}
+            {{/islink}}
+            </div>
+            {{#markurl}}
+            <div class="pagetracker-mark">
+                <img src="{{{markurl}}}" alt="">
+            </div>
+            {{/markurl}}
         </div>
         {{/showmarks}}
 
