@@ -30,7 +30,6 @@
  * @SuppressWarnings(PHPMD.LongClassName) the name is imposed by the restore API.
  */
 class restore_page_tracker_block_structure_step extends restore_structure_step {
-
     /**
      * Defines XML Structure to read
      */

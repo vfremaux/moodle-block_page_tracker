@@ -140,7 +140,6 @@ class restore_page_tracker_block_task extends restore_block_task {
  * @SuppressWarnings(PHPMD.LongClassName) the name is imposed by the restore API.
  */
 class restore_page_tracker_block_decode_content extends restore_decode_content {
-
     /** @var string Temp storage for unserialized configdata. */
     protected $configdata;
 

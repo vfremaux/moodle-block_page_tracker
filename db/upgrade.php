@@ -83,7 +83,6 @@ function xmldb_block_page_tracker_upgrade($oldversion = 0) {
     }
 
     if ($oldversion < 2019091601) {
-
         block_page_tracker_update_config();
 
         // Page_module savepoint reached.

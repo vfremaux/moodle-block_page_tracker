@@ -55,8 +55,8 @@ $coursecontext = context_course::instance($course->id);
 if (
     !$blockparent ||
     ($blockparent->id != $coursecontext->id &&
-    (!($blockcoursecontext = $blockparent->get_course_context(false))
-    || $blockcoursecontext->id != $coursecontext->id))
+    (!($blockcoursecontext = $blockparent->get_course_context(false)) ||
+    $blockcoursecontext->id != $coursecontext->id))
 ) {
     throw new moodle_exception('invalidcourse', 'error');
 }

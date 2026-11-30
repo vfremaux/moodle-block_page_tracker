@@ -175,7 +175,7 @@ class block_page_tracker extends block_base {
             return $this->content;
         }
 
-        $this->content = new stdClass;
+        $this->content = new stdClass();
         $this->content->text = '';
         $this->content->footer = '';
 
@@ -470,7 +470,6 @@ class block_page_tracker extends block_base {
         $children = $page->get_children();
         if (!empty($children)) {
             foreach ($children as $child) {
-
                 if (isset($visited[(int)$child->id])) {
                     // Circular reference. Never go down twice into the same page of a branch.
                     if ($debug) {
@@ -670,6 +669,7 @@ class block_page_tracker extends block_base {
                 if ($page->accessed && ($isenrolled || has_capability('moodle/course:viewhiddenactivities', $context))) {
                     return $page->check_activity_lock();
                 }
+                return false;
 
             case PAGE_TRACKER_NOLINKS:
                 return false;
