@@ -23,11 +23,16 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
+
 /**
  * This function is not implemented in this plugin, but is needed to mark
  * the vf documentation custom volume availability.
  * @param string $feature checks availability of a feature
  * @param bool $getsupported if true returns the list of supported features
+ * @return array|string
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ * @SuppressWarnings(PHPMD.UnusedFormalParameter) the signature is shared by the plugins exposing pro features.
  */
 function block_page_tracker_supports_feature($feature = null, $getsupported = false) {
     if ($getsupported) {

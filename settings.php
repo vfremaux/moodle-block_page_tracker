@@ -17,10 +17,12 @@
 /**
  * Block global settings
  *
- * @package   block_page_tracker
- * @copyright 2012 Valery Fremaux
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package     block_page_tracker
+ * @author      Valery Fremaux <valery.femaux@gmail.com>
+ * @copyright   2012 Valery Fremaux (https://www.Activeprolearn.com)
+ * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 $linkoptions = [];
