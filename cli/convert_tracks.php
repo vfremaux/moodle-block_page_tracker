@@ -38,7 +38,7 @@ require_once($CFG->dirroot.'/lib/clilib.php'); // Cli only functions.
 
 list($options, $unrecognized) = cli_get_params([
     'help' => false,
-    'host' => true,
+    'host' => null,
 ], [
     'h' => 'help',
     'H' => 'host',

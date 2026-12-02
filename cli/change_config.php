@@ -39,15 +39,15 @@ require_once($CFG->dirroot.'/lib/clilib.php'); // Cli only functions.
 list($options, $unrecognized) = cli_get_params(
     [
         'help' => false,
-        'host' => true,
-        'courses' => true,
-        'generatelinks' => true,
-        'hidedisabled' => true,
-        'usesummarynames' => true,
-        'hideaccessmarks' => false,
-        'showanyway' => false,
-        'initiallyopened' => false,
-        'levels' => false,
+        'host' => null,
+        'courses' => null,
+        'generatelinks' => null,
+        'hidedisabled' => null,
+        'usesummarynames' => null,
+        'hideaccessmarks' => null,
+        'showanyway' => null,
+        'initiallyopened' => null,
+        'levels' => null,
     ],
     [
         'h' => 'help',
@@ -105,13 +105,47 @@ echo('Config check : playing for '.$CFG->wwwroot."\n");
 require_once($CFG->dirroot.'/blocks/page_tracker/db/upgrade.php');
 require_once($CFG->dirroot.'/blocks/page_tracker/locallib.php');
 
+// Map the command line options to the block config keys. Only given options are changed.
+$optionmap = [
+    'generatelinks' => ['allowlinks', 0, 2],
+    'hidedisabled' => ['hidedisabledlinks', 0, 1],
+    'usesummarynames' => ['usemenulabels', 0, 1],
+    'hideaccessmarks' => ['hideaccessbullets', 0, 1],
+    'showanyway' => ['showanyway', 0, 1],
+    'initiallyopened' => ['initialexpanded', 0, 1],
+    'levels' => ['depth', 1, 100],
+];
+
+$changes = [];
+foreach ($optionmap as $option => $def) {
+    if (is_null($options[$option])) {
+        continue;
+    }
+    if (!is_numeric($options[$option]) || $options[$option] < $def[1] || $options[$option] > $def[2]) {
+        cli_error("Invalid value for --$option : must be a number between $def[1] and $def[2]");
+    }
+    $changes[$def[0]] = (int)$options[$option];
+}
+
+if (empty($changes)) {
+    cli_error("Nothing to change. Give at least one option (see --help).");
+}
+
 $allinstances = $DB->get_records('block_instances', ['blockname' => 'page_tracker']);
 
+$contexts = [];
 if (!empty($options['courses'])) {
     $courseids = explode(',', $options['courses']);
-    $contexts = [];
     foreach ($courseids as $cid) {
-        $contexts[] = context_course::instance($cid)->id;
+        $cid = clean_param(trim($cid), PARAM_INT);
+        if (!$cid || !($coursecontext = context_course::instance($cid, IGNORE_MISSING))) {
+            echo "Skipping unknown course $cid\n";
+            continue;
+        }
+        $contexts[] = $coursecontext->id;
+    }
+    if (empty($contexts)) {
+        cli_error("No valid course in the --courses list.");
     }
 }
 
@@ -129,17 +163,18 @@ if (!empty($contexts)) {
 }
 
 foreach ($instances as $i) {
-    $condigdata = (array) unserialize_object(base64_decode($i->configdata));
-
-    foreach ($configdata as $key => $datum) {
-        if (array_key_exists($key, $options)) {
-            $configdata[$key] = $options[$key];
-        }
+    $config = unserialize_object(base64_decode($i->configdata));
+    if (!is_object($config)) {
+        $config = new stdClass();
     }
 
-    $i->configdata = base64_encode(serialize_object((object)$configdata));
+    foreach ($changes as $key => $value) {
+        $config->$key = $value;
+    }
+
+    $configdata = base64_encode(serialize_object($config));
     echo "Updating config for block instance $i->id\n";
-    $DB->update_record('block_instances', $i);
+    $DB->set_field('block_instances', 'configdata', $configdata, ['id' => $i->id]);
 }
 
 echo "All done.\n";

@@ -25,6 +25,12 @@
 
 defined('MOODLE_INTERNAL') || die;
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable PSR1.Classes.ClassDeclaration.MultipleClasses
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
+
 require_once($CFG->dirroot.'/blocks/page_tracker/backup/moodle2/restore_page_tracker_stepslib.php');
 
 /**
@@ -32,7 +38,6 @@ require_once($CFG->dirroot.'/blocks/page_tracker/backup/moodle2/restore_page_tra
  * (has own DB structures to backup)
  */
 class restore_page_tracker_block_task extends restore_block_task {
-
     /**
      * Restore settings definition
      */
@@ -83,9 +88,7 @@ class restore_page_tracker_block_task extends restore_block_task {
     public function after_restore() {
         global $DB;
 
-        $courseid = $this->get_courseid();
         $blockid = $this->get_blockid();
-        $oldblockid = $this->get_old_blockid();
 
         // These are fake blocks that can be cached in backup.
         if (!$blockid) {
@@ -96,14 +99,13 @@ class restore_page_tracker_block_task extends restore_block_task {
         // Get the configdata.
         $configdata = $DB->get_field('block_instances', 'configdata', ['id' => $blockid]);
         // Extract configdata.
-        $config = unserialize(base64_decode($configdata));
-        // Set array of used rss feeds.
-        // TODO check this, not sure course modules are stored in backup mapping tables as this.
-        if ($config && $config->startpage) {
-            $config->startpage = $this->get_mappingid('format_page', $config->startpage);
-            // Serialize back the configdata
+        $config = unserialize_object(base64_decode($configdata));
+        // Only explicit page ids are mapped. Negative values (-1, -2, -3) are relative modes that must be kept as is.
+        if (is_object($config) && (($config->startpage ?? 0) > 0)) {
+            $newstartpage = $this->get_mappingid('format_page', $config->startpage);
+            // If the page was not restored, fall back to the course root.
+            $config->startpage = $newstartpage ? $newstartpage : 0;
             $configdata = base64_encode(serialize($config));
-            // Set the configdata back.
             $DB->set_field('block_instances', 'configdata', $configdata, ['id' => $blockid]);
         }
     }
@@ -114,6 +116,8 @@ class restore_page_tracker_block_task extends restore_block_task {
      * @param string $itemname the type of item
      * @param int $oldid the item ID from the backup
      * @param mixed $ifnotfound what to return if $oldid wasnt found. Defaults to false
+     * @return mixed
+     * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
     public function get_mappingid($itemname, $oldid, $ifnotfound = false) {
         $mapping = $this->get_mapping($itemname, $oldid);
@@ -133,9 +137,9 @@ class restore_page_tracker_block_task extends restore_block_task {
 /**
  * Specialised restore_decode_content provider that unserializes the configdata
  * field, and adds a instance contextualized field for restore integrity
+ * @SuppressWarnings(PHPMD.LongClassName) the name is imposed by the restore API.
  */
 class restore_page_tracker_block_decode_content extends restore_decode_content {
-
     /** @var string Temp storage for unserialized configdata. */
     protected $configdata;
 
@@ -165,14 +169,16 @@ class restore_page_tracker_block_decode_content extends restore_decode_content {
 
     /**
      * Attribute preprocessor
+     * @param string $field
      */
     protected function preprocess_field($field) {
-        $this->configdata = unserialize(base64_decode($field));
+        $this->configdata = unserialize_object(base64_decode($field));
         return isset($this->configdata->text) ? $this->configdata->text : '';
     }
 
     /**
      * Attribute postprocessor
+     * @param string $field
      */
     protected function postprocess_field($field) {
         $this->configdata->text = $field;
