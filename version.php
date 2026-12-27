@@ -35,3 +35,4 @@ $plugin->supported = [401, 405];
 
 // Non moodle attributes.
 $plugin->codeincrement = '4.5.0011';
+$plugin->privacy = 'private';
