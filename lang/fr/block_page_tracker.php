@@ -23,6 +23,10 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 $string['alllevels'] = 'Tous les niveaux';
 $string['allowlinks'] = 'Génère des liens';
 $string['allowlinks_help'] = 'Les liens ne seront générés que sur des pages déjà vues si cette option est active, car les items pourraient être affichés à des utilisateurs qui n\'en ont pas le droit d\'accès.';

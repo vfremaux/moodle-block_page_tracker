@@ -23,6 +23,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 define('PAGE_TRACKER_NOLINKS', 0);
 define('PAGE_TRACKER_LINKSVISITED', 1);
 define('PAGE_TRACKER_LINKS', 2);

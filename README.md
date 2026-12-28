@@ -22,7 +22,7 @@ heavy to deal with.
 New page tracking now uses events to catch the page view event and add a track
 mark to the tracking table.
 
-Version 4.5.0006 (2026-10-13)
+Version X.X.0006 (2026-10-13)
 
 Robustness against corrupted page trees and missing guards :
 - The block no more loops on circular parent references (visited sets and depth limit in the page tree scans, the
@@ -39,7 +39,7 @@ Robustness against corrupted page trees and missing guards :
 - cli/change_config.php no more wipes the instance configs (undefined variable), options now map to the real config keys
   and the default values of the options (host, courses) no more arm a wrong vmoodle host or restrict to course 1.
 
-Version 4.5.0007 (2026-10-13)
+Version X.X.0007 (2026-10-13)
 - The page tree is now displayed at the first display of a newly added block : the default config was lazily built in
   get_content(), after specialization(), leaving the relative depth undefined (no sub level rendered) until a first save
   of the block settings.
@@ -48,18 +48,18 @@ Version 4.5.0007 (2026-10-13)
   the edit form, so a new block displays exactly as after an unchanged save of its settings. The edit form now really
   uses the admin defaults for links and "mask above" (wrong setting key).
 
-Version 4.5.0008 (2026-10-15)
+Version X.X.0008 (2026-10-15)
 - Unpublished pages and low power roles : the completion of a page (check_childs_access) only considers the sub pages the
   user can see. A sub page that is unpublished (or protected) for him can never be visited and was making every ancestor
   incomplete, and was scanned down for nothing. Calls the format_page memory guard in the tree scans.
 
-Version 4.5.0009 (2026-10-15)
+Version X.X.0009 (2026-10-15)
 - Fix the endless recursion of the tree rendering (memory exhausted in Mustache\Context). A page node flagged with sub pages
   but holding no 'pages' list (all its children filtered, unpublished or locked for the user) made the recursive template
   resolve 'pages' in the PARENT context, so it rendered its own ancestors again forever. Every node now always has a
   'pages' list, and 'hassubs' only is true when that list is not empty.
 
-Version 4.5.0011 (2026-11-30)
+Version X.X.0011 (2026-11-30)
 - Template review (mustache lint) : the pagelist template gets its documentation block and an example context, the
   access mark image gets an empty alt and is not printed without image, the sub pages toggle gets aria-controls and
   is keyboard focusable. The toggle now also opens and closes with Enter or Space, updates aria-expanded (which was
@@ -72,3 +72,7 @@ Version 4.5.0011 (2026-11-30)
 - Stylesheet lint (stylelint) : obsolete vendor prefixed properties and old IE filters removed (box-shadow, border-radius,
   gradients, transitions, opacity), border shorthand set before border-bottom-color, missing semicolons and spaces fixed. The
   '.btn:active' selector leaking to every button of the site removed, !important replaced by more specific selectors.
+
+Version X.X.0012 (2026-12-27)
+Coding style: the PSR12 operator spacing rules are now disabled at the top of the PHP files, as string concatenations are
+written without spaces. No functional change.
